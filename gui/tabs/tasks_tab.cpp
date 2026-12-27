@@ -120,11 +120,29 @@ namespace TasksTab {
 	void Render() {
 		bool inGameWithTasks = IsInGame() && GetPlayerData(*Game::pLocalPlayer)->fields.Tasks != NULL;
 		bool lobbyHost = IsInLobby() && IsHost();
+		LogicGameFlowHnS* gameFlowHns = nullptr;
+		bool hasActiveHideTimer = false;
 
-		if (!inGameWithTasks && !lobbyHost) return;
+		if (IsInGame() && GameOptions().HasOptions()) {
+			GameOptions options;
+			if (options.GetGameMode() == GameModes__Enum::HideNSeek) {
+				auto gameMgr = GameManager_get_Instance(NULL);
+				if (gameMgr != nullptr) {
+					gameFlowHns = (LogicGameFlowHnS*)gameMgr->fields._LogicFlow_k__BackingField;
+					hasActiveHideTimer = gameFlowHns != nullptr && gameFlowHns->fields.currentHideTime > 0.f;
+				}
+			}
+		}
+
+		if (!inGameWithTasks && !lobbyHost && !hasActiveHideTimer) return;
 
 		ImGui::SameLine(100 * State.dpiScale);
 		ImGui::BeginChild("###Tasks", ImVec2(500 * State.dpiScale, 0), true, ImGuiWindowFlags_NoBackground);
+
+		if (hasActiveHideTimer && AnimatedButton("Drain HNS Timer to Zero")) {
+			DrainHideTimer();
+		}
+		if (hasActiveHideTimer) ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
 
 		if (inGameWithTasks) {
 			auto tasks = GetNormalPlayerTasks(*Game::pLocalPlayer);
@@ -135,18 +153,6 @@ namespace TasksTab {
 					++tasksCompleted;
 			}
 
-			auto gameMgr = GameManager_get_Instance(NULL);
-			auto gameFlowHns = (LogicGameFlowHnS*)gameMgr->fields._LogicFlow_k__BackingField;
-
-			if (GameOptions().HasOptions() && gameFlowHns != NULL && IsInGame() &&
-				(tasks.size() != 0 || (IsHost() && gameFlowHns->fields.currentHideTime > 0.f))) {
-				GameOptions options;
-
-				if (options.GetGameMode() == GameModes__Enum::HideNSeek && AnimatedButton("Drain HNS Timer to Zero")) {
-					DrainHideTimer();
-				}
-				ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
-			}
 			if (IsInGame() && (IsHost() || !State.SafeMode)) {
 				if (AnimatedButton("Clear Everyone's Task List")) {
 					for (auto pc : GetAllPlayerControl()) {
