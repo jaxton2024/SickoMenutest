@@ -21,6 +21,29 @@ namespace SettingsTab {
 	static bool openSpoofing = false;
 	static bool openCustomization = false;
 	static bool openKeybinds = false;
+	static bool safeModeWarnState = false;
+
+	static void RenderSafeModeControl() {
+		if (!safeModeWarnState && ToggleButton("Safe Mode", &State.SafeMode) && !State.SafeMode) {
+			State.SafeMode = true;
+			safeModeWarnState = true;
+		}
+
+		if (!safeModeWarnState) return;
+
+		BoldText("Warning", ImVec4(1.f, 0.f, 0.f, 1.f));
+		ImGui::Text("Turning off Safe Mode unlocks functions that may be detected by the anticheat.");
+		ImGui::Text("You may be kicked or banned from the lobby.");
+		ImGui::Text("Continue only if you understand the risk.");
+		if (ColoredButton(ImVec4(0.f, 1.f, 0.f, 1.f), "Yes")) {
+			safeModeWarnState = false;
+			State.SafeMode = false;
+		}
+		ImGui::SameLine();
+		if (ColoredButton(ImVec4(1.f, 0.f, 0.f, 1.f), "No")) {
+			safeModeWarnState = false;
+		}
+	}
 
 	void CloseOtherGroups(Groups group) {
 		openGeneral = group == Groups::General;
@@ -60,6 +83,8 @@ namespace SettingsTab {
 
 		ImGui::BeginChild("###Settings", ImVec2(500 * State.dpiScale, 0), true, ImGuiWindowFlags_NoBackground);
 		if (openGeneral) {
+			ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
+			RenderSafeModeControl();
 			ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);
 			if (ToggleButton("Allow Activating Keybinds while Chatting", &State.KeybindsWhileChatting)) {
 				State.Save();
