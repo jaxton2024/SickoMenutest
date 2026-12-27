@@ -905,6 +905,16 @@ namespace SelfTab {
             if (ToggleButton("Automatically Set Fake Role", &State.AutoFakeRole)) {
                 State.Save();
             }
+            auto localPlayer = *Game::pLocalPlayer;
+            if (!State.SafeMode && (IsInGame() || IsInLobby()) && localPlayer != nullptr) {
+                ImGui::SameLine();
+                if (AnimatedButton("Toggle Invisibility")) {
+                    auto player = localPlayer;
+                    bool isVanished = std::find(State.vanishedPlayers.begin(), State.vanishedPlayers.end(), player->fields.PlayerId) != State.vanishedPlayers.end();
+                    std::queue<RPCInterface*>* queue = IsInGame() ? &State.rpcQueue : &State.lobbyRpcQueue;
+                    queue->push(new RpcVanish(player, isVanished));
+                }
+            }
             /*if (IsInLobby() || IsInGame()) {
                 ImGui::SameLine();
                 std::string roleText = FAKEROLES[int(State.RealRole)];

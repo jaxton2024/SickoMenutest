@@ -59,7 +59,9 @@ void dPlayerPhysics_FixedUpdate(PlayerPhysics* __this, MethodInfo* method)
 				GameObject_SetActive(nameText, player->fields.invisibilityAlpha > 0.f, NULL);
 			}
 			else if (!isDead) {
-				player->fields.invisibilityAlpha = isFullyVanished ? (shouldSeePhantom ? 0.5f : 0.f) : 1.f;
+				player->fields.invisibilityAlpha = isFullyVanished
+					? (roleType == RoleTypes__Enum::Phantom && shouldSeePhantom ? 0.5f : 0.f)
+					: 1.f;
 				CosmeticsLayer_SetPhantomRoleAlpha(player->fields.cosmetics, player->fields.invisibilityAlpha, NULL);
 				PlayerControl_set_Visible(player, player->fields.invisibilityAlpha > 0.f, NULL);
 				if (isSeekerBody) {

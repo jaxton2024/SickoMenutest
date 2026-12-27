@@ -96,27 +96,24 @@ namespace TasksTab {
 			return;
 		}
 
-		if (tasks.size() == 0) return; 
+		if (tasks.size() == 0) return;
 
-		uint32_t targetTaskId = 0;
-		NormalPlayerTask_TaskLength__Enum targetTaskType = NormalPlayerTask_TaskLength__Enum::None;
+		// Complete distinct tasks until their normal Hide and Seek deductions cover the remaining timer.
+		std::sort(tasks.begin(), tasks.end(), [](NormalPlayerTask* a, NormalPlayerTask* b) {
+			return a->fields.Length > b->fields.Length;
+		});
+
+		float remainingTime = hideTime;
 		for (auto task : tasks) {
-			// find the longest tasks for the shortest completion count
-			if (task->fields.Length <= targetTaskType) continue;
+			if (task->fields.taskStep == task->fields.MaxStep) continue;
 
-			targetTaskId = task->fields._._Id_k__BackingField;
-			targetTaskType = task->fields.Length;
-			if (targetTaskType == NormalPlayerTask_TaskLength__Enum::Long) break;
-		}
+			float taskTimeDeduction = 20.f - (float)GameData_get_PlayerCount(*Game::pGameData, NULL);
+			if (task->fields.Length != NormalPlayerTask_TaskLength__Enum::Long) taskTimeDeduction /= 2.f;
+			if (taskTimeDeduction <= 0.f) continue;
 
-		// using the game's logic for common/short/long task time deductions instead of using them directly
-		float singleTaskTimeDeduction = 20.f - (float)GameData_get_PlayerCount(*Game::pGameData, NULL);
-		if (targetTaskType != NormalPlayerTask_TaskLength__Enum::Long) singleTaskTimeDeduction /= 2.f;
-
-		int completionCount = (int)ceil(hideTime / singleTaskTimeDeduction);
-
-		for (int i = 0; i < completionCount; ++i) {
-			State.taskRpcQueue.push(new RpcCompleteTask(targetTaskId));
+			State.taskRpcQueue.push(new RpcCompleteTask(task->fields._._Id_k__BackingField));
+			remainingTime -= taskTimeDeduction;
+			if (remainingTime <= 0.f) break;
 		}
 	}
 
@@ -145,7 +142,7 @@ namespace TasksTab {
 				(tasks.size() != 0 || (IsHost() && gameFlowHns->fields.currentHideTime > 0.f))) {
 				GameOptions options;
 
-				if (options.GetGameMode() == GameModes__Enum::HideNSeek && AnimatedButton("Drain Hide Timer")) {
+				if (options.GetGameMode() == GameModes__Enum::HideNSeek && AnimatedButton("Drain HNS Timer to Zero")) {
 					DrainHideTimer();
 				}
 				ImGui::Dummy(ImVec2(4, 4) * State.dpiScale);

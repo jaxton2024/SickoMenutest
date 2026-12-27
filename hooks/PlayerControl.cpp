@@ -1763,7 +1763,7 @@ void dPlayerControl_SetRoleInvisibility(PlayerControl* __this, bool isActive, bo
 
     auto it = std::find(State.vanishedPlayers.begin(), State.vanishedPlayers.end(), __this->fields.PlayerId);
 
-    if (pData != NULL && pData->fields.RoleType == RoleTypes__Enum::Phantom && isActive) {
+    if (pData != NULL && isActive) {
         if (it == State.vanishedPlayers.end()) State.vanishedPlayers.push_back(__this->fields.PlayerId);
     }
     else {

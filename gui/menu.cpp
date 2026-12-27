@@ -136,6 +136,7 @@ namespace Menu {
 			/*{"Autokill", "Utils"}, */{"Report Body on Murder", "Utils"}, {"Prevent Self-Report", "Utils"},
 			{"Fake Alive", "Utils"}, {"God Mode", "Utils"}, {"Teleport", "Utils"}, {"Rotate Everyone", "Utils"},
 			{"Select Role", "Utils"}, {"Set Role", "Utils"}, {"Set Fake Role", "Utils"}, {"Automatically Set Fake Role", "Utils"},
+			{"Toggle Invisibility", "Utils"},
 			{"Infinite Emergency Meetings", "Roles"}, {"No Ladder/Zipline Cooldown", "Roles"},
 			{"No Vent Cooldown", "Roles"}, {"Infinite Vent Time", "Roles"},
 			{"No Vitals Cooldown", "Roles"}, {"Infinite Battery", "Roles"},
@@ -204,7 +205,7 @@ namespace Menu {
 			{"TempBan", "Info"}, {"Roles", "Info"},
 		}},
 		{"Tasks", {
-			{"Drain Hide Timer", ""}, {"Complete All Tasks", ""},
+			{"Drain HNS Timer to Zero", ""}, {"Complete All Tasks", ""},
 			{"Clear Everyone's Task List", ""}, {"Spam Everyone's Task List", ""},
 			{"Bypass Visual Tasks Being Off", ""}, {"Play Medbay Scan Animation", ""},
 			{"Play Shields Animation", ""}, {"Play Trash Animation", ""},
